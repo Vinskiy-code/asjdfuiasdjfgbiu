@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Генератор учебных заданий</title>
+    <meta name="description" content="Интерактивный генератор учебных заданий с уровнями сложности.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <header class="app__header">
+            <div class="brand">
+                <div class="brand__logo" aria-hidden="true">🎓</div>
+                <div class="brand__text">
+                    <h1 class="brand__title">Генератор учебных заданий</h1>
+                    <p class="brand__subtitle">Быстро создавайте задания разной сложности</p>
+                </div>
+            </div>
+            <div class="header__actions">
+                <button id="exportJsonBtn" class="btn btn--subtle" title="Экспортировать в JSON">Экспорт</button>
+                <button id="copyBtn" class="btn" title="Скопировать результат">Копировать</button>
+            </div>
+        </header>
+
+        <main class="grid">
+            <section class="panel">
+                <h2 class="panel__title">Параметры</h2>
+                <form id="controls" class="controls" onsubmit="return false;">
+                    <div class="field">
+                        <label class="field__label">Предмет</label>
+                        <div id="subjectList" class="subject-list" role="radiogroup" aria-label="Выбор предмета"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="topic" class="field__label">Тема</label>
+                        <input id="topic" class="input" type="text" placeholder="Например: Дроби, Вторая мировая война" autocomplete="off">
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label">Уровень сложности</label>
+                        <div class="segmented" role="tablist" aria-label="Сложность">
+                            <button class="segmented__item is-active" data-difficulty="easy" role="tab" aria-selected="true">Лёгкий</button>
+                            <button class="segmented__item" data-difficulty="medium" role="tab" aria-selected="false">Средний</button>
+                            <button class="segmented__item" data-difficulty="hard" role="tab" aria-selected="false">Сложный</button>
+                            <button class="segmented__item" data-difficulty="expert" role="tab" aria-selected="false">Эксперт</button>
+                        </div>
+                    </div>
+
+                    <div class="field field--row">
+                        <div class="field field--inline">
+                            <label for="count" class="field__label">Количество заданий</label>
+                            <input id="count" class="input" type="number" min="1" max="50" value="5">
+                        </div>
+                        <div class="field field--inline">
+                            <label for="format" class="field__label">Формат</label>
+                            <select id="format" class="input">
+                                <option value="mixed">Смешанный</option>
+                                <option value="open">Открытый ответ</option>
+                                <option value="mcq">Тест (варианты)</option>
+                                <option value="fill">Заполнить пропуски</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="constraints" class="field__label">Ограничения (необязательно)</label>
+                        <input id="constraints" class="input" type="text" placeholder="Например: без калькулятора, использовать даты, с графиком">
+                    </div>
+
+                    <div class="field field--row">
+                        <div class="field field--inline">
+                            <label for="seed" class="field__label">Seed (для воспроизводимости)</label>
+                            <input id="seed" class="input" type="number" placeholder="авто" min="0">
+                        </div>
+                        <div class="field field--inline" style="align-self: end;">
+                            <button id="shuffleSeedBtn" class="btn btn--subtle" type="button" title="Случайный seed">🎲 Случайный</button>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button id="generateBtn" class="btn btn--primary" type="button">Сгенерировать</button>
+                        <button id="clearBtn" class="btn btn--danger" type="button">Очистить</button>
+                    </div>
+
+                    <hr style="border:0;height:1px;background:var(--border);margin:10px 0;">
+
+                    <div class="field">
+                        <label class="field__label">ИИ генерация (необязательно)</label>
+                        <div class="field field--row">
+                            <label class="field field--inline" style="align-items:flex-start;gap:10px;">
+                                <input id="aiEnabled" type="checkbox"> <span>Использовать ИИ</span>
+                            </label>
+                            <div class="field field--inline">
+                                <label for="aiModel" class="field__label">Модель</label>
+                                <select id="aiModel" class="input">
+                                    <option value="gpt-4o-mini">gpt-4o-mini</option>
+                                    <option value="gpt-4o">gpt-4o</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="aiKey" class="field__label">OpenAI API Key (хранится локально)</label>
+                            <input id="aiKey" class="input" type="password" placeholder="sk-...">
+                            <div class="actions" style="margin-top:6px;">
+                                <button id="aiOpenPortalBtn" class="btn btn--subtle" type="button">Получить ключ</button>
+                                <button id="aiShowKeyBtn" class="btn btn--subtle" type="button">Показать</button>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button id="generateAiBtn" class="btn" type="button">Сгенерировать (ИИ)</button>
+                        </div>
+                        <div class="meta" id="aiStatus" aria-live="polite"></div>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel__title">Результат</h2>
+                <div id="meta" class="meta"></div>
+                <div class="actions" style="margin-bottom:8px;">
+                    <button id="clearAnswersBtn" class="btn btn--subtle" type="button">Очистить ответы</button>
+                    <button id="checkAllBtn" class="btn" type="button">Проверить все</button>
+                    <button id="showCorrectBtn" class="btn" type="button">Показать правильные</button>
+                    <span id="scoreBox" class="meta"></span>
+                </div>
+                <ol id="result" class="result" start="1"></ol>
+            </section>
+        </main>
+
+        <footer class="app__footer">
+            <span>© 2025 Генератор учебных заданий</span>
+            <div class="footer__right">
+                <label class="switch" title="Зимняя тема (снежинки)">
+                    <input id="winterToggle" type="checkbox" aria-label="Переключить зимнее оформление со снежинками">
+                    <span class="switch__slider"></span>
+                </label>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
